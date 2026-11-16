@@ -92,17 +92,16 @@ bool DataConcatenatorWorker::appendBinaryWithRollback() {
         return false;
     }
 
-    if (m_lastCommittedSize <= 296) {
+    if (m_lastCommittedSize < 1024 * 1024) {
         m_initialTargetPath = true;
-        return false;
+        return true;
     }
 
     if (m_initialTargetPath) {
         m_initialTargetPath = false;
-        m_targetPath = QDateTime::currentDateTime().toString("yyyy-MM-dd_hh-mm-ss");
+        m_targetPath = "/home/egor/shares/tmp/" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh-mm-ss");
         qDebug() << m_targetPath;
     }
-
 
     QFile dst(m_targetPath);
     if (!dst.open(QIODevice::WriteOnly | QIODevice::Append)) {

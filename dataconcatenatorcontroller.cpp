@@ -4,7 +4,9 @@ DataConcatenatorController::DataConcatenatorController(QObject *parent)
     : QObject(parent)
 {
     m_thread = new QThread(this);
-    m_worker = new DataConcatenatorWorker("/misc/agpf_nap/adcm.dat", "/home/egor/shares/tmp/test.dat", 2'000);
+    m_worker = new DataConcatenatorWorker("/misc/agpf_nap/adcm.dat",
+                                          "/home/egor/shares/tmp/" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh-mm-ss"),
+                                          2'000);
     m_worker->moveToThread(m_thread);
 
     connect(m_worker, &DataConcatenatorWorker::binaryAppended, this, [](qint64 bytes, const QByteArray &hash) {
