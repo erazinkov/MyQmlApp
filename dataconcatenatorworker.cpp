@@ -58,6 +58,21 @@ void DataConcatenatorWorker::pollFile() {
             return;
         }
 
+        if (currentSize < m_minimumSize) {
+            m_lastCommittedMod = currentMod;
+            m_lastCommittedSize = currentSize;
+            m_lastCommittedHash = currentHash;
+            m_initialTargetPath = true;
+            emit errorOccurred("Error NFS source: " + m_sourcePath + " size < 1024 * 1024");
+            return;
+        }
+
+        if (m_initialTargetPath) {
+            m_initialTargetPath = false;
+            m_targetPath = "/home/egor/shares/tmp/" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh-mm-ss");
+            qDebug() << m_targetPath;
+        }
+
         if (appendBinaryWithRollback()) {
             m_lastCommittedMod = currentMod;
             m_lastCommittedSize = currentSize;
@@ -92,16 +107,12 @@ bool DataConcatenatorWorker::appendBinaryWithRollback() {
         return false;
     }
 
-    if (m_lastCommittedSize < 1024 * 1024) {
-        m_initialTargetPath = true;
-        return true;
-    }
+//    if (m_lastCommittedSize < m_minimumSize) {
+//        m_initialTargetPath = true;
+//        return true;
+//    }
 
-    if (m_initialTargetPath) {
-        m_initialTargetPath = false;
-        m_targetPath = "/home/egor/shares/tmp/" + QDateTime::currentDateTime().toString("yyyy-MM-dd_hh-mm-ss");
-        qDebug() << m_targetPath;
-    }
+
 
     QFile dst(m_targetPath);
     if (!dst.open(QIODevice::WriteOnly | QIODevice::Append)) {

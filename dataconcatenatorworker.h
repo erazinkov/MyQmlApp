@@ -31,6 +31,7 @@ private:
 
     QDateTime m_lastCommittedMod;
     qint64 m_lastCommittedSize = -1;
+    qint64 m_minimumSize = 1024 * 1024;
     QByteArray m_lastCommittedHash;
 
     bool m_pendingWrite = false;

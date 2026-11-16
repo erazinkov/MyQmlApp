@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 
 import dbController
+import dcController
 
 ApplicationWindow {
     id: window
@@ -35,6 +36,7 @@ ApplicationWindow {
 
 
     DatabaseController { id: databaseController}
+    DataConcatenatorController { id: dataconcatenatorController }
 
     DensityPage {
         id: densityPage
@@ -155,5 +157,14 @@ ApplicationWindow {
         function onInsertData(str) {
             snackbarManager.show(str, 3500)
         }
+    }
+    Connections {
+        target: dataconcatenatorController
+        function onErrorOccurred(errorText) {
+            snackbarManager.show(errorText, 5000, "red")
+        }
+//        function onInsertData(str) {
+//            snackbarManager.show(str, 3500)
+//        }
     }
 }

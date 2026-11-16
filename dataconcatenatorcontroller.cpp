@@ -12,6 +12,7 @@ DataConcatenatorController::DataConcatenatorController(QObject *parent)
     connect(m_worker, &DataConcatenatorWorker::binaryAppended, this, [](qint64 bytes, const QByteArray &hash) {
         qDebug() << "Appended" << bytes << "bytes. SHA256:" << hash.toHex();
     });
+    connect(m_worker, &DataConcatenatorWorker::errorOccurred, this, &DataConcatenatorController::errorOccurred);
 //    connect(m_worker, &DataConcatenatorWorker::errorOccurred, this, &DataConcatenatorController::errorOccurred);
 
     // Ensure thread and worker cleanup

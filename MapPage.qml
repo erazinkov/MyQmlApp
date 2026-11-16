@@ -25,6 +25,7 @@ Page {
     property int followMeState: 0
     property bool uploadDatabaseActive: false
     property bool initialPositionSourceHandled: true
+    property bool isDensityVisible: false
 
     property int n: 0
 
@@ -86,6 +87,13 @@ Page {
         MenuItem {
             text: qsTr("Process")
             onTriggered: mapGridOverlay.requestProcess()
+        }
+        MenuItem {
+            text: qsTr("Results")
+            onTriggered: function() {
+                isDensityVisible = !isDensityVisible
+                densityMapQuickItem.visible = isDensityVisible
+            }
         }
     }
     PositionSource {
@@ -574,6 +582,7 @@ Page {
 
     MapQuickItem {
         id: densityMapQuickItem
+        visible: isDensityVisible
         parent: mapView.map
         coordinate: center_
         z: 10000
