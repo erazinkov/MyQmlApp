@@ -18,13 +18,19 @@ DataConcatenatorWorker::DataConcatenatorWorker(const QString &sourcePath, const 
 void DataConcatenatorWorker::dataBinaryAppend(bool isDataBinaryAppend)
 {
     m_isDataBinaryAppend = isDataBinaryAppend;
-    emit errorOccurred((m_isDataBinaryAppend ? "true" : "false"));
+    qDebug() << "ADC binary appending:" << m_isDataBinaryAppend;
 }
 
 void DataConcatenatorWorker::pollFile() {
+
+    if (!m_isDataBinaryAppend) {
+        return;
+    }
+
     // Force NFS close-to-open attribute cache refresh
     QFile probe(m_sourcePath);
     if (!probe.open(QIODevice::ReadOnly)) {
+        emit errorOccurred(("Error NFS source: " + m_sourcePath + " can\'t open"));
         return;
     }
     probe.close();
@@ -33,6 +39,7 @@ void DataConcatenatorWorker::pollFile() {
     info.refresh();
 
     if (!info.exists() || info.size() == 0) {
+        emit errorOccurred(("Error NFS source: " + m_sourcePath +" doesn\'t exist or empty"));
         return;
     }
 
@@ -73,10 +80,6 @@ void DataConcatenatorWorker::pollFile() {
             return;
         }
 
-        if (!m_isDataBinaryAppend) {
-            qDebug() << "ADC binary appending:" << m_isDataBinaryAppend;
-            return;
-        }
 
         if (m_initialTargetPath) {
             m_initialTargetPath = false;
