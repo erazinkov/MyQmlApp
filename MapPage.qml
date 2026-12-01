@@ -590,7 +590,7 @@ Page {
 
         sourceItem: Image {
             id: densityImage
-            source: "file:///home/egor/MyQmlApp/matrix_hist.png"
+            source: "file:///home/egor/MyQmlApp/matrix_hist_6x6.png"
             antialiasing: true
             mipmap: true
             width: 100
