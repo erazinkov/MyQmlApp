@@ -9,6 +9,8 @@ DataConcatenatorController::DataConcatenatorController(QObject *parent)
                                           2'000);
     m_worker->moveToThread(m_thread);
 
+    connect(this, &DataConcatenatorController::operateDataBinaryAppend, m_worker, &DataConcatenatorWorker::dataBinaryAppend);
+
     connect(m_worker, &DataConcatenatorWorker::binaryAppended, this, [](qint64 bytes, const QByteArray &hash) {
         qDebug() << "Appended" << bytes << "bytes. SHA256:" << hash.toHex();
     });

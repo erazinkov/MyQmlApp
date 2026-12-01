@@ -8,8 +8,6 @@ import QtQuick.Layouts
 
 import QtQuick.Shapes
 
-
-
 import markerModel
 
 Page {
@@ -26,6 +24,7 @@ Page {
     property bool uploadDatabaseActive: false
     property bool initialPositionSourceHandled: true
     property bool isDensityVisible: false
+    property bool isRun: false
 
     property int n: 0
 
@@ -105,7 +104,6 @@ Page {
         active: true
 
         onPositionChanged: {
-
             if (!positionSource.valid) {
                 return
             }
@@ -162,7 +160,7 @@ Page {
                 break
             }
 
-            if (uploadDatabaseActive) {
+            if (uploadDatabaseActive || (checkBoxGPS.checked && isRun)) {
                 var now = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm:ss")
                 databaseController.operateInsertData(n, now, "test1", p.latitude, p.longitude, "GPS")
                 n++;
@@ -303,9 +301,35 @@ Page {
                 }
             }
         }
+
+        ColumnLayout {
+            Layout.alignment: Qt.AlignRight
+            RowLayout {
+                CheckBox {
+                    id: checkBoxGPS
+                    text: qsTr("GPS")
+                }
+                CheckBox {
+                    id: checkBoxADC
+                    text: qsTr("ADC")
+                    onCheckedChanged: {
+                        dataconcatenatorController.operateDataBinaryAppend(checkBoxADC.checked)
+                    }
+                }
+            }
+            DelayButton {
+                id: delayButtonRun
+                enabled: checkBoxGPS.checked || checkBoxADC.checked || isRun
+                onCheckedChanged: {
+                    isRun = delayButtonRun.checked
+                    console.log(isRun)
+                    dataconcatenatorController.operateDataBinaryAppend(isRun)
+                }
+                Layout.fillWidth: true
+                text: qsTr("Run")
+            }
+        }
     }
-
-
 
     MapItemView {
         model: markerModel
@@ -420,7 +444,8 @@ Page {
            hostName:       "localhost",
            databaseName:   "napdb",
            userName:       "testuser",
-           password:       "Dubna@123"})
+           password:       "Dubna@123",
+           })
 
         property var current: ({})
 
@@ -527,6 +552,7 @@ Page {
                     }
                 }
             }
+
 
         }
         footer: DialogButtonBox {

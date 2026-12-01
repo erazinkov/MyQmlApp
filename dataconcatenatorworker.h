@@ -21,10 +21,14 @@ signals:
     void binaryAppended(qint64 bytesAppended, const QByteArray &sha256);
     void errorOccurred(const QString &error);
 
+public slots:
+    void dataBinaryAppend(bool isDataBinaryAppend);
+
 private slots:
     void pollFile();
 
 private:
+    bool m_isDataBinaryAppend = false;
     QString m_sourcePath;
     QString m_targetPath;
     QTimer m_timer{this};

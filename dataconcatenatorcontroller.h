@@ -13,6 +13,8 @@ public:
     explicit DataConcatenatorController(QObject *parent = nullptr);
     ~DataConcatenatorController() override;
 signals:
+    void operateDataBinaryAppend(bool isDataBinaryAppend);
+
     void errorOccurred(const QString &);
 private:
     QThread *m_thread;

@@ -15,6 +15,12 @@ DataConcatenatorWorker::DataConcatenatorWorker(const QString &sourcePath, const 
     m_timer.start(pollIntervalMs);
 }
 
+void DataConcatenatorWorker::dataBinaryAppend(bool isDataBinaryAppend)
+{
+    m_isDataBinaryAppend = isDataBinaryAppend;
+    emit errorOccurred((m_isDataBinaryAppend ? "true" : "false"));
+}
+
 void DataConcatenatorWorker::pollFile() {
     // Force NFS close-to-open attribute cache refresh
     QFile probe(m_sourcePath);
@@ -64,6 +70,11 @@ void DataConcatenatorWorker::pollFile() {
             m_lastCommittedHash = currentHash;
             m_initialTargetPath = true;
             emit errorOccurred("Error NFS source: " + m_sourcePath + " size < 1024 * 1024");
+            return;
+        }
+
+        if (!m_isDataBinaryAppend) {
+            qDebug() << "ADC binary appending:" << m_isDataBinaryAppend;
             return;
         }
 
